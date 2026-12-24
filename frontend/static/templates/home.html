@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudBank Analytics</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><h1>CloudBank Analytics</h1><p>Classroom banking dashboard · fictional accounts only</p></header>
+<main>
+{% for message in get_flashed_messages() %}<p class="notice">{{ message }}</p>{% endfor %}
+<section><h2>Overview</h2><div class="cards"><article>Accounts<strong>{{ users|length }}</strong></article><article>Total balance<strong>{{ users|sum(attribute='balance')|money }}</strong></article><article>Ledger entries<strong>{{ rows|length }}</strong></article></div>
+<h3>Activity by type</h3>{% for t in totals %}<p>{{ t.kind }} · {{ t.count }} entries · {{ t.amount|money }}</p>{% else %}<p>No activity yet.</p>{% endfor %}</section>
+<section><h2>Create demo account</h2><form action="/accounts" method="post"><label>Name <input name="name" required maxlength="80"></label><button>Create account</button></form></section>
+<section><h2>Banking transaction</h2><form action="/transactions" method="post">
+<label>Account <select name="user_id" required>{% for u in users %}<option value="{{ u.user_id }}">{{ u.name }}</option>{% endfor %}</select></label>
+<label>Type <select name="kind"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option><option value="transfer">Transfer</option></select></label>
+<label>Amount <input name="amount" type="number" min="0.01" max="1000000" step="0.01" required></label>
+<label>Transfer recipient <select name="peer"><option value="">Choose if transferring</option>{% for u in users %}<option value="{{ u.user_id }}">{{ u.name }}</option>{% endfor %}</select></label>
+<button>Record transaction</button></form></section>
+<section><h2>Accounts</h2><div class="scroll"><table><tr><th>Name</th><th>Balance</th></tr>{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.balance|money }}</td></tr>{% endfor %}</table></div></section>
+<section><h2>Transaction history</h2><p><a href="{{ url_for('export_transactions') }}">Download CSV report</a></p><div class="scroll"><table><tr><th>Time UTC</th><th>Account</th><th>Type</th><th>Amount</th></tr>{% for r in rows %}<tr><td>{{ r.created_at }}</td><td>{{ r.name }}</td><td>{{ r.kind }}</td><td>{{ r.amount|money }}</td></tr>{% endfor %}</table></div></section>
+</main></body></html>
